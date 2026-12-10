@@ -271,7 +271,7 @@ const DURATA=1.4,vecchia=document.createElement('canvas'),nuova=document.createE
 function dentroTela(c,fn){if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const prima=g;g=c.getContext('2d');const k=c.width/W;g.setTransform(k,0,0,k,0,0);sR=7+Math.floor(ora()*5)%3*13;fn();g=prima}
 function schermata(){g.fillStyle='#4aa8e8';g.fillRect(0,0,W,H);if(S==='copertina')copertina(ora());else if(S==='fine')fine(ora());else{pagina(ora());indicatore()}}
 function volta(){dentroTela(vecchia,schermata);eff('pagina');
- if(pag<7)preparaPagina(pag+1);else{zittisci();lez++;S='fine';demo=null;tS=ora()}dentroTela(nuova,schermata);gira=ora()}
+ if(pag<7)preparaPagina(pag+1);else{zittisci();lez++;try{localStorage.setItem('storia-finita','1')}catch(e){};S='fine';demo=null;tS=ora()}dentroTela(nuova,schermata);gira=ora()}
 function finitaVolta(){gira=0;if(S==='fine'){eff('festa');dici('fine');dici('chiama')}else avviaPagina()}
 function disegnaVolta(u){const k=cv.width/W,e=u*u*(3-2*u),ang=Math.PI*e,
   X=800*k,Y=74*k,L=750*k,A=908*k,N=60;

@@ -14,7 +14,7 @@ const FRASI={
  st4:'Il signore russa e il letto trema.', st5:'La pozione verde fa le bolle.',
  st6:'La banda suona troppo, troppo forte.', st7:'Sul tetto c’è un razzo.',
  re0:'I colori si ripetono. Tocca lo sbaglio.', re1:'Tre colori si ripetono. Dov’è lo sbaglio?',
- re2:'Una casella è del colore sbagliato.', re3:'È uno specchio. Trova lo sbaglio.',
+ re2:'Una casella è del colore sbagliato.', re3:'Col segno verde è giusto. Lo specchio sbaglia.',
  re4:'Chi manca nel buco? Scegli sotto.', re5:'Qualcuno è solo. Tocca la sua fila.',
  re6:'Tocca dove si incontrano i tristi.', re7:'Fai contenti i due tristi. Dove?',
  tu1:'Guarda: ballano a due a due.', tu2:'Questo è rimasto solo. Poverino!',
@@ -26,7 +26,7 @@ const FRASI={
  bo0:'Tutto nero! Che puzza!', bo1:'Si fa il surf in bagno!', bo2:'Botto di torta in faccia!',
  bo3:'Il gigante ha bucato il soffitto!', bo4:'Il letto vola via!', bo5:'Puzzetta verde per tutti!',
  bo6:'Crac! Addio vetri!', bo7:'Tre, due, uno: si parte!',
- gira:'Forza, gira la pagina!',
+ gira:'Forza, gira la pagina!', ancora:'Forza, ancora uno!',
  fine:'Bravissimo! La storia non è più incacchiata.',
  chiama:'Chiama l’insegnante.',
  /* tutorial: prima un guaio risolto da noi, poi uno diverso per il bambino */
@@ -35,7 +35,7 @@ const FRASI={
  d0a:'Guardo i colori a due a due.', d0b:'Questa coppia è diversa dalle altre.', d0c:'Tocco la casella sbagliata.',
  d1a:'Guardo i colori a tre a tre.', d1b:'Questo gruppo è diverso dagli altri.', d1c:'Tocco quella che non va.',
  d2a:'Vicino, il colore cambia sempre.', d2b:'Qui due vicini sono uguali!', d2c:'Tocco la casella strana.',
- d3a:'Lo specchio copia tutto, al contrario.', d3b:'Questa non è copiata bene!', d3c:'La tocco e si aggiusta.',
+ d3a:'Qui è giusto. Lo specchio copia.', d3b:'Questa lo specchio l’ha copiata male!', d3c:'La tocco nello specchio e si aggiusta.',
  d4a:'Ogni fila ha tre figure diverse.', d4b0:'In questa fila manca il cerchio.', d4b1:'In questa fila manca il quadrato.', d4b2:'In questa fila manca il triangolo.', d4c:'Lo prendo qui sotto!',
  d5a:'Guardo le file: sono tutti in coppia?', d5b:'In questa fila una è sola!', d5c:'Tocco la sua fila.',
  d6a:'In questa riga una resta sola.', d6b:'Anche in questa colonna.', d6c:'Dove si incontrano, accendo!',
@@ -44,7 +44,7 @@ const FRASI={
 /* chi parla: il libro ha la sua voce, il resto è la narratrice */
 const DEL_LIBRO=['inizio','re0','re1','re2','re3','re4','re5','re6','re7','si1','si2','si3','no1','no2','no3'];
 
-const cv=document.getElementById('c'),g=cv.getContext('2d');const W=1600,H=1000;let SC=1;
+const cv=document.getElementById('c');let g=cv.getContext('2d');const W=1600,H=1000;let SC=1;
 function misura(){SC=Math.min(innerWidth/W,innerHeight/H);const d=Math.min(devicePixelRatio||1,2);cv.style.width=W*SC+'px';cv.style.height=H*SC+'px';cv.width=Math.round(W*SC*d);cv.height=Math.round(H*SC*d)}
 addEventListener('resize',misura);misura();
 
@@ -180,11 +180,11 @@ function fila(k,n=6){const l=n>6?70:104,sp=n>6?8:12,col=mescola([0,1,2]),v=Array
 const faccia=(x,y,r,on,triste)=>{ovale(x,y,r,r,triste===true?'#ff8a8a':triste===false?'#8be36b':on?'#ffcf24':'#fff',7);if(on||triste!==undefined){const k=r/40;punto(x-12*k,y-6*k,5*k);punto(x+12*k,y-6*k,5*k);if(triste===true)tratto([[x-14*k,y+20*k],[x,y+9*k],[x+14*k,y+20*k]],5);else tratto([[x-14*k,y+10*k],[x,y+21*k],[x+14*k,y+10*k]],5)}};
 const GIOCHI=[
  q=>fila(2),
- (q,esempio)=>fila(3,esempio?9:6),
+ q=>fila(3,9),
  q=>{const n=q<1?3:4,col=mescola([0,1,2]).slice(0,2),B=griglia(n,n,n===3?150:128,14),e=caso(n*n),v=B.map(c=>col[(c.r+c.c)%2]);v[e]=col[1-col.indexOf(v[e])];
    return{bersagli:B,giusta:e,n,disegna:ok=>B.forEach((c,i)=>quadro(c,COLORI[ok&&i===e?col[1-col.indexOf(v[i])]:v[i]]))}},
  q=>{const n=q<1?3:4,l=n===3?112:96,A=griglia(n,2,l,12,-190),B=griglia(n,2,l,12,190),m=A.map(()=>caso(2));if(m.every(x=>x===m[0]))m[0]=1-m[0];const copia=B.map(c=>m[c.r*2+1-c.c]),e=caso(n*2);copia[e]=1-copia[e];
-   return{bersagli:B,giusta:e,n,A,disegna:ok=>{riq(1162,360,36,480,'#bfe3ff',7);tratto([[1172,470],[1188,420]],4);tratto([[1172,640],[1188,590]],4);A.forEach((c,i)=>quadro(c,m[i]?'#33333f':'#fff'));B.forEach((c,i)=>quadro(c,copia[i]^(ok&&i===e?1:0)?'#33333f':'#fff'))}}},
+   return{bersagli:B,giusta:e,n,A,disegna:ok=>{const x0=B[0].x-30,x1=B[1].x+l+30;riq(x0,350,x1-x0,500,'#c9894f',9);riq(x0+14,364,x1-x0-28,472,'#d9f1ff',6);tratto([[x0+22,420],[x0+60,376]],6);tratto([[x1-60,828],[x1-22,784]],6);spunta((A[0].x+A[1].x+l)/2,352);A.forEach((c,i)=>quadro(c,m[i]?'#33333f':'#fff'));B.forEach((c,i)=>quadro(c,copia[i]^(ok&&i===e?1:0)?'#33333f':'#fff'))}}},
  q=>{const sh=mescola([0,1,2]),m=[0,1,2].map(r=>[0,1,2].map(c=>sh[(r+c)%3]));mescola(m);const T=griglia(3,3,118,10,0,-70),hr=caso(3),hc=caso(3),vero=m[hr][hc],B=celle(1,3,128,36,1180-(3*128+72)/2,790),o=mescola([0,1,2]);
    const figura=(c,v)=>{const x=c.x+c.w/2,y=c.y+c.h/2,l=c.w*.3;if(v===0)ovale(x,y,l,l,'#4aa8e8',7);else if(v===1)riq(x-l,y-l,l*2,l*2,'#35b36b',7);else tremo([[x,y-l*1.15],[x+l*1.15,y+l],[x-l*1.15,y+l]],'#ffcf24',7)};
    return{bersagli:B,giusta:o.indexOf(vero),T,hr,vero,disegna:ok=>{T.forEach(c=>{quadro(c,'#fff',7);if(ok||c.r!==hr||c.c!==hc)figura(c,m[c.r][c.c]);else scritta('?',c.x+c.w/2,c.y+c.h*.74,76,'#e8323c')});B.forEach((c,i)=>{quadro(c,'#fff1b8');figura(c,o[i])})}}},
@@ -196,6 +196,8 @@ const GIOCHI=[
  q=>pari(q<1?3:4,true),
  q=>pari(q<1?3:4,false)
 ];
+/* il segno verde: questa è la parte vera */
+function spunta(x,y){g.strokeStyle='#1f9d55';g.lineWidth=18;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x-34,y-6);g.lineTo(x-8,y+20);g.lineTo(x+38,y-34);g.stroke()}
 /* righe e colonne con un numero pari di caselle scure; una sola casella rompe la regola */
 function pari(n,daAccendere){let m;do{m=Array.from({length:n},()=>Array(n).fill(0));for(let r=0;r<n-1;r++){for(let c=0;c<n-1;c++)m[r][c]=caso(2);m[r][n-1]=m[r].slice(0,n-1).reduce((a,b)=>a^b,0)}for(let c=0;c<n;c++)m[n-1][c]=m.slice(0,n-1).reduce((a,x)=>a^x[c],0)}while(m.flat().reduce((a,b)=>a+b,0)<n);
  const scure=[],tutte=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++){tutte.push([r,c]);if(m[r][c])scure.push([r,c])}
@@ -209,10 +211,13 @@ function pari(n,daAccendere){let m;do{m=Array.from({length:n},()=>Array(n).fill(
 let S='copertina',pag=0,qd=0,risolte=0,gioco=null,errori=0,fatto=false,blocco=true,avanti=false,sbagliata=-1,tSb=0,tS=0,gira=0,umore=0,sulLibro='',passoTu=0,clicPronto=false,tFermo=0;
 const ora=()=>performance.now()/1000;
 function nuovoQuadro(){demo=null;gioco=GIOCHI[pag](qd);errori=0;fatto=false;avanti=false;sbagliata=-1;blocco=false;tFermo=ora()}
-function apriPagina(p){zittisci();lez++;pag=p;qd=0;risolte=0;umore=0;avanti=false;blocco=true;demo=null;fatto=false;tS=ora();sulLibro='re'+p;
- if(p===5){S='tutorial';passoTu=0;tutorial();return}
- S='pagina';nuovoQuadro();blocco=true;dici('st'+p);if(p===0)dici('inizio');mostra()}
-function tutorial(){const t=++lez,fasi=['tu1','tu2','tu3','tu4'];(async()=>{for(let i=0;i<4;i++){if(t!==lez)return;passoTu=i;tS=ora();await dici(fasi[i]);await attendi(500)}if(t!==lez)return;nuovoQuadro();dici('st'+pag);mostra()})()}
+function preparaPagina(p){zittisci();lez++;pag=p;qd=0;risolte=0;umore=0;avanti=false;blocco=true;demo=null;fatto=false;errori=0;sbagliata=-1;tS=ora();sulLibro='re'+p;
+ if(p===5){S='tutorial';passoTu=0}else preparaEsempio(p)}
+function avviaPagina(){if(pag===5){tutorial();return}dici('st'+pag);if(pag===0)dici('inizio');mostra()}
+function apriPagina(p){preparaPagina(p);avviaPagina()}
+function preparaEsempio(p){S='demo';avanti=false;blocco=true;gioco=esempio(p);fatto=false;errori=0;sbagliata=-1;
+ demo={frase:'',cornici:[],col:FUCSIA,da:[1500,930],a:[1500,930],t0:0,preme:0,ok:false}}
+function tutorial(){const t=++lez,fasi=['tu1','tu2','tu3','tu4'];(async()=>{for(let i=0;i<4;i++){if(t!==lez)return;passoTu=i;tS=ora();await dici(fasi[i]);await attendi(500)}if(t!==lez)return;preparaEsempio(pag);dici('st'+pag);mostra()})()}
 /* ---------- tutorial: il guanto risolve un esempio, poi il bambino ne ha uno diverso ---------- */
 let demo=null,lez=0;
 const FUCSIA='#CC1BA8',ROSSO='#e8323c';
@@ -236,8 +241,6 @@ function posMano(){const u=Math.min(1,(ora()-demo.t0)/(PROVA?.05:.6)),k=u*u*(3-2
 /* la griglia dell'esempio: nel 7 si accende, nell'8 si spegne, così si vedono tutti e due i casi */
 function esempio(p){let G;for(let n=0;n<200;n++){G=GIOCHI[p](0,true);const a=G.aiutoRiga;if(p!==7||G.accesa(a.r*a.n+a.c))break}return G}
 async function mostra(){const t=++lez,p=pag,vivo=()=>t===lez;
- S='demo';avanti=false;blocco=true;gioco=esempio(p);fatto=false;errori=0;sbagliata=-1;
- demo={frase:'',cornici:[],col:FUCSIA,da:[1500,930],a:[1500,930],t0:0,preme:0,ok:false};
  await coda;if(!vivo())return;demo.frase='dim';await dici('dim');if(!vivo())return;
  const passi=passiDemo(p,gioco);let prima=[];
  for(const[k,cornici,,col]of passi){demo.frase=k;demo.col=col;
@@ -257,14 +260,38 @@ function rispondi(i){if(blocco||fatto)return;tFermo=ora();
  if(i!==gioco.giusta){errori++;sbagliata=i;tSb=ora();eff('pernacchia');zittisci();blocco=false;dici('no'+(1+caso(3)));if(errori===2)dici('aiuto');return}
  zittisci();sbagliata=-1;fatto=true;blocco=true;risolte=qd+1;umore=1;tS=ora();eff('giusto',.7);
  const t=turno,ultimo=qd===2;dici('si'+(1+caso(3)));eff(ultimo?'botto'+pag:'cresce',.8);if(ultimo)dici('bo'+pag);
- dici('gira').then(async()=>{if(!ultimo)await attendi(300);if(t===turno){avanti=true;if(ultimo)umore=2}})}
+ dici(ultimo?'gira':'ancora').then(async()=>{if(!ultimo)await attendi(300);if(t===turno){avanti=true;if(ultimo)umore=2}})}
 function prosegui(){if(!avanti)return;avanti=false;zittisci();
  if(S==='demo'){S='pagina';lez++;quadroDiverso();blocco=true;const t=turno;dici('re'+pag).then(()=>{if(t===turno)blocco=false;tFermo=ora()});return}
  if(qd<2){qd++;nuovoQuadro();umore=0;return}
- eff('pagina');if(pag<7){gira=ora()}else{S='fine';tS=ora();eff('festa');dici('fine');dici('chiama')}}
+ volta()}
+
+/* ---------- voltapagina: il foglio destro si alza, si piega e ricade a sinistra; dietro c'è la pagina nuova ---------- */
+const DURATA=1.4,vecchia=document.createElement('canvas'),nuova=document.createElement('canvas');
+function dentroTela(c,fn){if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}const prima=g;g=c.getContext('2d');const k=c.width/W;g.setTransform(k,0,0,k,0,0);sR=7+Math.floor(ora()*5)%3*13;fn();g=prima}
+function schermata(){g.fillStyle='#4aa8e8';g.fillRect(0,0,W,H);if(S==='copertina')copertina(ora());else if(S==='fine')fine(ora());else{pagina(ora());indicatore()}}
+function volta(){dentroTela(vecchia,schermata);eff('pagina');
+ if(pag<7)preparaPagina(pag+1);else{zittisci();lez++;S='fine';demo=null;tS=ora()}dentroTela(nuova,schermata);gira=ora()}
+function finitaVolta(){gira=0;if(S==='fine'){eff('festa');dici('fine');dici('chiama')}else avviaPagina()}
+function disegnaVolta(u){const k=cv.width/W,e=u*u*(3-2*u),ang=Math.PI*e,
+  X=800*k,Y=74*k,L=750*k,A=908*k,N=60;
+ g.setTransform(1,0,0,1,0,0);g.drawImage(nuova,0,0);
+ g.drawImage(vecchia,40*k,Y,760*k,A,40*k,Y,760*k,A);/* a sinistra resta la pagina di prima finché il foglio non ci cade sopra */
+ /* la curva del foglio: il bordo libero resta indietro */
+ const punti=[[0,0]];for(let i=0;i<N;i++){const q=(i+.5)/N,a=Math.max(0,Math.min(Math.PI,ang-.9*Math.sin(ang)*q)),[x,z]=punti[i];punti.push([x+L/N*Math.cos(a),z+L/N*Math.sin(a)])}
+ const sc=z=>1+z/L*.16,fine_=punti[N][0]*sc(punti[N][1]);
+ const om=g.createLinearGradient(X,0,X+fine_*1.15||X+1,0);om.addColorStop(0,'rgba(0,0,0,.30)');om.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=om;g.fillRect(Math.min(X,X+fine_*1.15),Y,Math.abs(fine_*1.15),A);
+ for(let i=0;i<N;i++){const[x0,z0]=punti[i],[x1,z1]=punti[i+1],davanti=x1>=x0,p0=sc(z0),p1=sc(z1),a0=X+x0*p0,a1=X+x1*p1,h=A*(p0+p1)/2,y=Y+A/2-h/2,larg=Math.max(1,Math.abs(a1-a0))+1;
+  const sx=davanti?X+L*i/N:X-L*(i+1)/N;const dl=Math.floor(Math.min(a0,a1));g.drawImage(davanti?vecchia:nuova,sx,Y,L/N,A,dl,Math.round(y),Math.ceil(Math.max(a0,a1))-dl+1,Math.round(h));
+  const buio=Math.abs(z1-z0)/(L/N);g.fillStyle=`rgba(60,40,10,${(.34*buio).toFixed(3)})`;const l=Math.floor(Math.min(a0,a1));g.fillRect(l,y,Math.floor(Math.max(a0,a1))-l,h)}
+ /* bordi del foglio, per vederlo bene anche quando è bianco */
+ g.strokeStyle=K;g.lineWidth=8*k;g.lineJoin='round';g.beginPath();
+ punti.forEach(([x,z],i)=>{const p=sc(z),px=X+x*p,py=Y+A/2-A*p/2;i?g.lineTo(px,py):g.moveTo(px,py)});
+ for(let i=N;i>=0;i--){const[x,z]=punti[i],p=sc(z);g.lineTo(X+x*p,Y+A/2+A*p/2)}g.stroke()}
 
 /* ---------- clic ---------- */
-const BOT={x:1390,y:900,w:170,h:84},MUTO={x:1520,y:6,w:74,h:60},VIA={x:640,y:810,w:320,h:130};
+const BOT={x:1405,y:850,w:155,h:132},MUTO={x:1520,y:6,w:74,h:60},VIA={x:640,y:810,w:320,h:130};
 const dentro=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),p={x:(e.clientX-b.left)/SC,y:(e.clientY-b.top)/SC};
  if(dentro(p,MUTO)){muto=!muto;if(muto){zittisci();if(musica){musica.pause();musica=null}blocco=fatto;if(fatto)avanti=true}else avviaMusica();return}
@@ -276,6 +303,13 @@ cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),p={x:(e
 /* ---------- schermate ---------- */
 function bottone(r,t){const pul=1+Math.sin(ora()*5)*.06,forte=ora()-tFermo>20;g.save();g.translate(r.x+r.w/2,r.y+r.h/2);g.scale(pul,pul);
  g.shadowColor=forte?'#fff':'#ffcf24';g.shadowBlur=forte?60:26;riq(-r.w/2,-r.h/2,r.w,r.h,'#ffcf24',9);g.shadowBlur=0;tremo([[-26,-r.h*.28],[34,0],[-26,r.h*.28]],K,4);g.restore()}
+/* stessa luce del bottone Via; freccia = ancora un gioco, angolo piegato = si gira la pagina */
+function luce(){const forte=ora()-tFermo>20;g.shadowColor=forte?'#fff':'#ffcf24';g.shadowBlur=forte?60:26}
+function freccia(r){const pul=1+Math.sin(ora()*5)*.06;g.save();g.translate(r.x+r.w/2,r.y+r.h/2);g.scale(pul,pul);luce();riq(-r.w/2+4,-r.h/2+20,r.w-8,r.h-40,'#ffcf24',9);g.shadowBlur=0;
+ tratto([[-38,0],[30,0]],15);tratto([[8,-24],[38,0],[8,24]],15);g.restore()}
+function angolo(){const a=132+Math.sin(ora()*4)*16,X=1560,Y=982;g.save();
+ tremo([[X-a,Y+3],[X+3,Y-a],[X+3,Y+3]],'#4aa8e8',8);/* sotto l'angolo sollevato si vede il vuoto */
+ luce();tremo([[X-a,Y],[X,Y-a],[X-a*.86,Y-a*.86]],'#ffcf24',9);g.shadowBlur=0;g.restore()}
 function altoparlante(){riq(MUTO.x,MUTO.y,MUTO.w,MUTO.h,'#fff',6);const x=MUTO.x+18,y=MUTO.y+30;tremo([[x,y-9],[x+10,y-9],[x+24,y-20],[x+24,y+20],[x+10,y+9],[x,y+9]],K,3);
  if(muto)tratto([[x+34,y-12],[x+50,y+12]],6),tratto([[x+50,y-12],[x+34,y+12]],6);else tratto([[x+34,y-14],[x+44,y],[x+34,y+14]],6)}
 function indicatore(){for(let i=0;i<8;i++){const x=490+i*80,qui=i===pag,fatta=i<pag||S==='fine';riq(x,8,60,54,fatta?'#35b36b':qui?'#ffcf24':'#fff',qui?9:5);scritta(String(i+1),x+30,47,34)}}
@@ -291,7 +325,7 @@ function pagina(t){
  g.save();g.beginPath();g.rect(84,116,662,824);g.clip();tratto([[80,860],[750,860]],6);SCENE[pag](risolte,t);g.restore();
  nuvola(FRASI[fatto&&qd===2?'bo'+pag:'st'+pag],100,124,630,270,360,32);
  libro(930,190,.42,umore);
- const frase=S==='tutorial'?'tu'+(passoTu+1):S==='demo'?demo.frase:fatto?'gira':errori>=2?'aiuto':sulLibro;if(frase)nuvola(FRASI[frase],1060,92,480,1030,200,28);
+ const frase=S==='tutorial'?'tu'+(passoTu+1):S==='demo'?demo.frase:fatto?(qd<2?'ancora':'gira'):errori>=2?'aiuto':sulLibro;if(frase)nuvola(FRASI[frase],1060,92,480,1030,200,28);
  if(S==='tutorial'){ballerini(t)}
  else if(S==='demo'){gioco.disegna(demo.ok);
   g.strokeStyle=demo.col;g.lineWidth=11;for(const c of demo.cornici){g.beginPath();g.roundRect(c.x-8,c.y-8,c.w+16,c.h+16,20);g.stroke()}
@@ -303,18 +337,18 @@ function pagina(t){
   if(sbagliata>=0&&t-tSb<1.2)cornice(B[sbagliata],'#e8323c',12);
   if(fatto){cornice(B[gioco.giusta],'#1f9d55',12);gioco.spiega&&gioco.spiega(true)}
   else if(errori>=2){g.globalAlpha=.65+Math.sin(t*6)*.35;const a=gioco.aiutoRiga;if(a){const riga=B[a.r*a.n],col=B[a.c];cornice({x:riga.x,y:riga.y,w:B[a.r*a.n+a.n-1].x+riga.w-riga.x,h:riga.h},'#CC1BA8',12);cornice({x:col.x,y:col.y,w:col.w,h:B[(a.n-1)*a.n+a.c].y+col.h-col.y},'#CC1BA8',12)}else cornice(B[gioco.giusta],'#CC1BA8',14);g.globalAlpha=1}}
- if(avanti)bottone(BOT)}
+ if(avanti){if(S==='pagina'&&fatto&&qd===2)angolo();else freccia(BOT)}}
 function copertina(t){g.fillStyle='#ffcf24';g.fillRect(0,0,W,H);libro(800,545+Math.sin(t*14)*3,.95,0);for(const[x,s]of[[500,-1],[1100,1]]){const f=(t*.8)%1;macchie([[x+s*f*60,540-f*50,40+f*20],[x+s*(70+f*60),510-f*60,55+f*15],[x+s*(140+f*60),545-f*50,34]],'#fff')}
  scritta('GRRR!',270,600,80,K,-.2);scritta('SBUFF',1330,620,70,K,.18);omino(230,780,.6,{urlo:true,cappello:'cuoco'});scritta('LA STORIA',800,160,130,'#fff',-.02,true);scritta('INCACCHIATA',800,320,140,'#e8323c',.02,true);bottone(VIA)}
 function fine(t){g.fillStyle='#4aa8e8';g.fillRect(0,0,W,H);for(let i=0;i<60;i++){const x=(i*263)%1600,y=((i*149)+t*160*(1+i%3*.3))%1000;riq(x,y,18,18,COLORI[i%3],3)}
  libro(800,500,1.15,2);nuvola(FRASI.fine,420,60,760,800,320,44);omino(260,700+Math.sin(t*6)*20,1,{urlo:true,cappello:'cuoco'});omino(1340,700-Math.sin(t*6)*20,1,{urlo:true,maglia:'#e8323c',cappello:'capelli'});nuvola(FRASI.chiama,560,850,480,800,790,34)}
-function disegna(){const t=ora(),k=cv.width/W;g.setTransform(k,0,0,k,0,0);sR=7+Math.floor(t*5)%3*13;g.fillStyle='#4aa8e8';g.fillRect(0,0,W,H);
- if(S==='copertina')copertina(t);else if(S==='fine')fine(t);else{pagina(t);indicatore()}
- if(gira){const u=(t-gira)/(PROVA?.1:.9);if(u>=.5&&S==='pagina'&&gira>0&&!voltata){voltata=true;apriPagina(pag+1)}
-  const x=u<.5?1560-(u*2)*760:800-((u-.5)*2)*760;if(u<1){tremo([[800,60],[x,40],[x,1000],[800,985]],'#fdf6e3',9)}else{gira=0;voltata=false}}
- altoparlante();requestAnimationFrame(disegna)}
-let voltata=false;
-window.__gioco={stato:()=>({S,pag,qd,risolte,blocco,avanti,fatto,gira:!!gira,tipo:pag}),
+let scaldato=false;
+function disegna(){const t=ora(),k=cv.width/W;g.setTransform(k,0,0,k,0,0);sR=7+Math.floor(t*5)%3*13;
+ const u=gira?(t-gira)/(PROVA?.1:DURATA):0;if(gira&&u>=1)finitaVolta();
+ if(!scaldato){scaldato=true;dentroTela(vecchia,schermata);dentroTela(nuova,schermata);disegnaVolta(.3);disegnaVolta(.7);g.setTransform(k,0,0,k,0,0)}/* il primo giro di pagina non deve scattare */
+ if(gira)disegnaVolta(Math.max(0,u));else schermata();
+ g.setTransform(k,0,0,k,0,0);altoparlante();requestAnimationFrame(disegna)}
+window.__gioco={volta:()=>volta(),stato:()=>({S,pag,qd,risolte,blocco,avanti,fatto,gira:!!gira,tipo:pag}),
  giusta:()=>{const c=gioco.bersagli[gioco.giusta];return{x:c.x+c.w/2,y:c.y+c.h/2}},
  sbagliata:()=>{const i=(gioco.giusta+1)%gioco.bersagli.length,c=gioco.bersagli[i];return{x:c.x+c.w/2,y:c.y+c.h/2}},
  punto:p=>{const b=cv.getBoundingClientRect();return{x:b.left+p.x*SC,y:b.top+p.y*SC}},apri:p=>apriPagina(p),mondo:n=>{risolte=n},giochi:GIOCHI,VIA,BOT,frasi:FRASI,libro:DEL_LIBRO};
